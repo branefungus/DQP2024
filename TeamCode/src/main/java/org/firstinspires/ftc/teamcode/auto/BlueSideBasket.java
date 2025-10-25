@@ -3,43 +3,36 @@ import androidx.annotation.NonNull;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
-import com.acmerobotics.roadrunner.DualNum;
 import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.Pose2d;
-import com.acmerobotics.roadrunner.Pose2dDual;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.SleepAction;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
+import com.acmerobotics.roadrunner.TurnConstraints;
 import com.acmerobotics.roadrunner.Vector2d;
-import com.acmerobotics.roadrunner.Vector2dDual;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 
-import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.teamcode.MecanumDrive;
-import org.openftc.easyopencv.OpenCvCamera;
-import org.openftc.easyopencv.OpenCvCameraFactory;
-import org.openftc.easyopencv.OpenCvCameraRotation;
-import org.openftc.easyopencv.OpenCvWebcam;
-
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
-import java.util.ArrayList;
+
+import org.firstinspires.ftc.teamcode.MecanumDrive2;
+
 import java.util.List;
 import java.util.function.Function;
 
 @Config
-@Autonomous
+@Autonomous(name = "1+3 basket auto")
+@Disabled
 public class BlueSideBasket extends LinearOpMode {
 
     // Declare motors and servos
     private DcMotor slides;
-    private Servo slides2, rotation, pivot, claw, claw2, rotation2;
+    private Servo slides2, rotation, pivot, claw, claw2, rotation2, swing;
 
     public class intakeClaw {
         private Servo intakeClaw;
@@ -52,9 +45,9 @@ public class BlueSideBasket extends LinearOpMode {
                     new Action(){
                         @Override
                         public boolean run(@NonNull TelemetryPacket packet) {
-                            intakeClaw.setPosition(0.08);
+                            intakeClaw.setPosition(0.02);
                             return false;
-                        }}, new SleepAction(0.2)
+                        }}, new SleepAction(0.1)
             );
         }
         public Action openClaw() {
@@ -64,7 +57,7 @@ public class BlueSideBasket extends LinearOpMode {
                         public boolean run(@NonNull TelemetryPacket packet) {
                             intakeClaw.setPosition(0.45);
                             return false;
-                        }}, new SleepAction(0.2)
+                        }}, new SleepAction(0.1)
             );
         }
 
@@ -81,7 +74,7 @@ public class BlueSideBasket extends LinearOpMode {
                     new Action(){
                         @Override
                         public boolean run(@NonNull TelemetryPacket packet) {
-                            intakeRotation.setPosition(0.97);
+                            intakeRotation.setPosition(0.95);
                             return false;
                         }}, new SleepAction(0.6)
             );
@@ -113,9 +106,9 @@ public class BlueSideBasket extends LinearOpMode {
                     new Action(){
                         @Override
                         public boolean run(@NonNull TelemetryPacket packet) {
-                            intakeSlides.setPosition(0.57);
+                            intakeSlides.setPosition(0.653);
                             return false;
-                        }}, new SleepAction(1.3)
+                        }}, new SleepAction(0.4)
             );
         }
 
@@ -125,9 +118,9 @@ public class BlueSideBasket extends LinearOpMode {
                     new Action(){
                         @Override
                         public boolean run(@NonNull TelemetryPacket packet) {
-                            intakeSlides.setPosition(0.702);
+                            intakeSlides.setPosition(0.59);
                             return false;
-                        }}, new SleepAction(1.3)
+                        }}, new SleepAction(0.4)
             );
         }
 
@@ -147,7 +140,7 @@ public class BlueSideBasket extends LinearOpMode {
                     new Action(){
                         @Override
                         public boolean run(@NonNull TelemetryPacket packet) {
-                            outtakeClaw.setPosition(0.38);
+                            outtakeClaw.setPosition(0.505);
                             return false;
                         }
                     }, new SleepAction(0.2)
@@ -159,9 +152,9 @@ public class BlueSideBasket extends LinearOpMode {
                     new Action(){
                         @Override
                         public boolean run(@NonNull TelemetryPacket packet) {
-                            outtakeClaw.setPosition(0);
+                            outtakeClaw.setPosition(0.31);
                             return false;
-                        }}, new SleepAction(0.2)
+                        }}, new SleepAction(0.4)
             );
         }
         public void setPosition(double value){
@@ -175,18 +168,17 @@ public class BlueSideBasket extends LinearOpMode {
         public outtakeRotation(HardwareMap hardwareMap) {
             outtakeRotation = hardwareMap.get(Servo.class, "rotation2");
         }
-        public Action outtakeRotDown() {
+        public Action outtakeRotFinal() {
             return new SequentialAction(
                     new Action(){
                         @Override
                         public boolean run(@NonNull TelemetryPacket packet) {
-                            outtakeRotation.setPosition(0.97);
+                            outtakeRotation.setPosition(0.55);
                             return false;
                         }}, new SleepAction(0.6)
             );
         }
-
-        public Action outtakeRotUp() {
+        public Action outtakeRothang() {
             return new SequentialAction(
                     new Action(){
                         @Override
@@ -196,93 +188,164 @@ public class BlueSideBasket extends LinearOpMode {
                         }}, new SleepAction(0.6)
             );
         }
+        public Action outtakeRotTransfer() {
+            return new SequentialAction(
+                    new Action(){
+                        @Override
+                        public boolean run(@NonNull TelemetryPacket packet) {
+                            outtakeRotation.setPosition(0.65);// 0.761
+                            return false;
+                        }}, new SleepAction(0.3)
+            );
+        }
+
+        public Action outtakeRotBasket() {
+            return new SequentialAction(
+                    new Action(){
+                        @Override
+                        public boolean run(@NonNull TelemetryPacket packet) {
+                            outtakeRotation.setPosition(0.0);
+                            return false;
+                        }}, new SleepAction(0.75)
+            );
+        }
         public void setPosition(double value){
             outtakeRotation.setPosition(value);
         }
     }
 
+    public class intakePivot {
+        private Servo pivot;
 
+        public intakePivot(HardwareMap hardwareMap) {
+            pivot = hardwareMap.get(Servo.class, "pivot");
+        }
+        public Action resetPivot() {
+            return new SequentialAction(
+                    new Action(){
+                        @Override
+                        public boolean run(@NonNull TelemetryPacket packet) {
+                            pivot.setPosition(0.53);
+                            return false;
+                        }
+                    }, new SleepAction(0.2)
+            );
+        }
+
+        public void setPosition(double value){
+            pivot.setPosition(value);
+        }
+    }
+//
 
 
     @Override
     public void runOpMode() {
         // Initialize drivetrain and mechanisms
-        MecanumDrive drive = new MecanumDrive(hardwareMap, new Pose2d(-16, -60, Math.toRadians(90)));
+        MecanumDrive2 drive = new MecanumDrive2(hardwareMap, new Pose2d(-16, -60, Math.toRadians(270)));
 
 
         intakeClaw intakeClaw = new intakeClaw(hardwareMap);
         intakeRotation intakeRotation = new intakeRotation(hardwareMap);
         intakeSlides intakeSlides = new intakeSlides(hardwareMap);
+        intakePivot intakePivot = new intakePivot(hardwareMap);
 
         outtakeClaw outtakeClaw = new outtakeClaw(hardwareMap);
         outtakeRotation outtakeRotation = new outtakeRotation(hardwareMap);
 
+
         slides = hardwareMap.get(DcMotor.class, "slides");
         slides2 = hardwareMap.get(Servo.class, "slides2");
-        //rotation = hardwareMap.get(Servo.class, "rotation");
-        pivot = hardwareMap.get(Servo.class, "pivot");
-        //  claw = hardwareMap.get(Servo.class, "claw");
-        //  claw2 = hardwareMap.get(Servo.class, "claw2");
-        rotation2 = hardwareMap.get(Servo.class, "rotation2");
-        // rotation = hardwareMap.get(Servo.class, "rotation");
         rotation = hardwareMap.get(Servo.class, "rotation");
+
+          claw = hardwareMap.get(Servo.class, "claw");
+          claw2 = hardwareMap.get(Servo.class, "claw2");
+        rotation2 = hardwareMap.get(Servo.class, "rotation2");
+         rotation = hardwareMap.get(Servo.class, "rotation");
+        rotation = hardwareMap.get(Servo.class, "rotation");
+        swing = hardwareMap.get(Servo.class, "swing"); // control hub port 5
+
 
 
         // Configure motor and servo settings
         slides.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         slides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         slides.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        intakePivot.setPosition(0.53);
 
         //Ensure intake does not move around
-//        intakeSlides.setPosition(0.69);
+        intakeSlides.setPosition(0.4968);
+        claw.setPosition(0.45);
+        swing.setPosition(1);
         //Hold Spece
-//        rotation2.setPosition(0.143);
-//        outtakeClaw.setPosition(0.38);
+        rotation2.setPosition(0.98);
+        outtakeClaw.setPosition(0.55);
 
         // Autonomous Actions
-
-        TrajectoryActionBuilder tab = drive.actionBuilder(new Pose2d(-16,-60,Math.toRadians(90)))
+       //hang preload
+        TurnConstraints slowTurnConstraints = new TurnConstraints(0.1,0.1,0.2);
+        TrajectoryActionBuilder tab = drive.actionBuilder(new Pose2d(-16,-60,Math.toRadians(270)))
                 .setReversed(true)
-                .strafeTo(new Vector2d(-10,-59))
-                .waitSeconds(0.2)
-                .lineToY(-29);
-
+                //.strafeTo(new Vector2d(5,-25));
+                .splineToConstantHeading(new Vector2d(-15,-33.6), Math.toRadians(90));
         Action movement=tab.build();
-        TrajectoryActionBuilder tab1 = drive.actionBuilder(new Pose2d(-10, -29, Math.toRadians(90)))
-                .lineToY(-42.4)
-                .strafeTo(new Vector2d(-46.5,-42.4))
-                .waitSeconds(0.1)
-                .turn(Math.toRadians(179.5));
+        // move to first sample
+        TrajectoryActionBuilder tab1 = drive.actionBuilder(new Pose2d(-15, -33.6, Math.toRadians(90)))
+                .lineToY(-40)
+                .turnTo(Math.toRadians(86))
+                .setReversed(false)
+                .strafeTo(new Vector2d(-42,-44));
         Action movement1 = tab1.build();
-//
-        TrajectoryActionBuilder tab3 = drive.actionBuilder(new Pose2d(-45.5, -42.4, Math.toRadians(90)))
-                .strafeTo(mirrorVector.apply(new Vector2d(-58.5, -55.5))).turnTo(Math.toRadians(45));
-        Action movement3 = tab3.build();
 
-        TrajectoryActionBuilder tab2 = drive.actionBuilder(new Pose2d(-58.5, -55.5, Math.toRadians(45)))
-                .splineTo(new Vector2d(-55.5,-42.4), Math.toRadians(90));
+//      bucket first sample
+        TrajectoryActionBuilder tab2 = drive.actionBuilder(new Pose2d(-42, -44, Math.toRadians(90)))
+                .strafeTo(new Vector2d(-61,-47));
         Action movement2 = tab2.build();
-
-        TrajectoryActionBuilder tab5 = drive.actionBuilder(new Pose2d(-55.5,-42.4, Math.toRadians(90)))
-                .strafeTo(mirrorVector.apply(new Vector2d(-58.5,-55.5))).turnTo(Math.toRadians(45));
+        // move to second sample
+        TrajectoryActionBuilder tab3 = drive.actionBuilder(new Pose2d(-61, -47, Math.toRadians(90)))
+                .strafeTo(new Vector2d(-53,-42))
+                .turnTo(Math.toRadians(90));
+        Action movement3 = tab3.build();
+        // move to second bucket
+        TrajectoryActionBuilder tab5 = drive.actionBuilder(new Pose2d(-53,-42, Math.toRadians(90)))
+                .strafeTo(new Vector2d(-59.5,-47));
         Action movement5 = tab5.build();
+        // third sample
+        TrajectoryActionBuilder tab6 = drive.actionBuilder(new Pose2d(-59.5,-47, Math.toRadians(90)))
+                .strafeTo(new Vector2d(-63,-40));
+        Action movement6 = tab6.build();
+        // third bucket
+        TrajectoryActionBuilder tab7 = drive.actionBuilder(new Pose2d(-63,-40, Math.toRadians(90)))
+                .strafeTo(new Vector2d(-60,-47));
+        Action movement7 = tab7.build();
+        // park!
+        TrajectoryActionBuilder tab8 = drive.actionBuilder(new Pose2d(-60,-47, Math.toRadians(90)))
+                .splineTo(new Vector2d(-30,-9), Math.toRadians(0));
+        Action movement8 = tab8.build();
 
 
 
 
+////
 
         // Use utility methods to create actions
-        Action slidesUp = createMotorAction(slides, -2300, 0.8);      // Slides up
-        Action slidesPartUp=createMotorAction(slides,-1100,0.8);
-        Action slidesPartDown = createMotorAction(slides, -400, 0.2); // Slides partially down
-        Action slidesDown = createMotorAction(slides,-5 , 0.8);       // Slides down
-        Action slidesDown2 = createMotorAction(slides, -5, 0.8);
-        Action slidesUp2 = createMotorAction(slides, -2300, 0.8);
-        Action slidesDown3 = createMotorAction(slides, -5, 0.8);
-        ArrayList<Action> pickSampleActions = new ArrayList<>();
-        pickSampleActions.add(slidesDown);
+              // Slides up for specimen
+        Action slidesSpecUp = createMotorAction(slides, -605, 1);
+        Action slidesPartiallyDown = createMotorAction(slides, -185, 1,10);
 
-        Action pickSample = new ConcurrentAction(pickSampleActions);
+        // first sample
+        Action slidesDown = createStayingMotorAction(slides,-106 , 0.9,1);
+        Action slidesUp = createStayingMotorAction(slides, -880, 1,5);
+              // Slides down
+        // second sample
+        Action slidesDown2 = createMotorAction(slides,-116 , 0.9,1);
+        Action slidesUp2 = createStayingMotorAction(slides, -880, 1,5);
+        // third sample
+        Action slidesDown3 = createMotorAction(slides,-117 , 0.9,1);
+        Action slidesUp3 = createStayingMotorAction(slides, -880, 1,5);
+        // ensure slides are all the way down
+        Action slidesDown4 = createMotorAction(slides,5 , 1,1);
+
 
 
         waitForStart();
@@ -292,76 +355,82 @@ public class BlueSideBasket extends LinearOpMode {
         // Execute autonomous sequence
         Actions.runBlocking(
                 new SequentialAction(
-//                        outtakeClaw.closeClaw(),
-//                        slidesPartUp,
-                        movement,
-//                        slidesPartDown,
-//                        outtakeClaw.openClaw(),
-//                        slidesDown,
-                        movement1
-//                        intakeClaw.openClaw(),
-//                        outtakeClaw.openClaw(),
-//                        outtakeRotation.outtakeRotDown(),
-//                        intakeSlides.moveToPosition(),
-//                        intakeRotation.intakeRotDown(),
-//                        intakeClaw.closeClaw(),
-//                        intakeRotation.intakeRotUp(),
-//                        intakeSlides.retractPosition(),
-//                        outtakeClaw.closeClaw(),
-//                        intakeClaw.openClaw(),
-//                        new ParallelAction(movement3, new SequentialAction(
-//                                slidesUp,
-//                                outtakeRotation.outtakeRotUp()
-//                        )),
-//                        outtakeClaw.openClaw(),
-//                        new ParallelAction(movement2, new SequentialAction(
-//                                outtakeRotation.outtakeRotDown(),
-//                                slidesDown2
-//                        )),
-//                        intakeSlides.moveToPosition(),
-//                        intakeRotation.intakeRotDown(),
-//                        intakeClaw.closeClaw(),
-//                        intakeRotation.intakeRotUp(),
-//                        intakeSlides.retractPosition(),
-//                        outtakeClaw.closeClaw(),
-//                        intakeClaw.openClaw(),
-//                        new ParallelAction(movement5, new SequentialAction(
-//                                slidesUp2,
-//                                outtakeRotation.outtakeRotUp()
-//                        )),
-//                        outtakeClaw.openClaw(),
-//                        outtakeRotation.outtakeRotDown(),
-//                        slidesDown3
-                        // old code end here
+                        // wait for partner to hang
 
-//                        movement5,
-//                        intakeSlides.moveToPosition(),
-//                        intakeRotation.intakeRotDown(),
-//                        intakeClaw.closeClaw(),
-//                        intakeRotation.intakeRotUp(),
-//                        intakeSlides.retractPosition(),
-//                        outtakeClaw.closeClaw(),
-//                        intakeClaw.openClaw(),
-//                        slidesUp,
-//                        outtakeRotation.outtakeRotUp(),
-//                        outtakeClaw.openClaw(),
-//                        outtakeRotation.outtakeRotDown(),
-//                        slidesDown
+                        //new SleepAction(4),
+                        // go to hang the first specimen
+                        new ParallelAction(movement, slidesSpecUp),
+                        slidesPartiallyDown,
+//                        outtakeRotation.outtakeRothang(),
+                        new SleepAction(0.1),
+                        outtakeClaw.openClaw(),
+                        outtakeRotation.outtakeRotTransfer(),
+                        // moving to pick up first sample
+                        movement1,
+//                        new SleepAction (0.5),
+//                        pausedTurn,
+                        new ParallelAction(intakeSlides.moveToPosition(), outtakeRotation.outtakeRotTransfer()),
+                        //new ParallelAction(intakeRotation.intakeRotDown(),slidesDown),
+                        intakeRotation.intakeRotDown(),
+                        slidesDown,
+                        intakeClaw.closeClaw(),
+                        new SleepAction(0.1),
+                        new ParallelAction(intakeRotation.intakeRotUp(), intakeSlides.retractPosition()),
+                        new SleepAction(0.3),
+                        outtakeClaw.closeClaw(),
+                        new SleepAction(0.4),
+                        intakeClaw.openClaw(),
+                        //first sample scored
+                        new ParallelAction(movement2,
+                                slidesUp),
+                        outtakeRotation.outtakeRotBasket(),
+                        outtakeClaw.openClaw(),
+                        outtakeRotation.outtakeRotTransfer(),
+                        // moving to second sample
+                        new ParallelAction(movement3,
+                                slidesDown2
+                        ),
+                        intakeSlides.moveToPosition(),
+                        new SleepAction(0.3),
+                        intakeRotation.intakeRotDown(),
+                        intakeClaw.closeClaw(),
+                        new SleepAction(0.1),
+                        new ParallelAction(intakeRotation.intakeRotUp(), intakeSlides.retractPosition()),
+                        outtakeClaw.closeClaw(),
+                        new SleepAction(0.3),
+                        intakeClaw.openClaw(),
+                        // moving to score 2nd sample
+                        new ParallelAction(movement5,
+                                slidesUp2
+                        ),
+                        outtakeRotation.outtakeRotBasket(),
+                        outtakeClaw.openClaw(),
+                        outtakeRotation.outtakeRotTransfer(),
+                        // moving to 3rd sample
+                        new ParallelAction(movement6, slidesDown3),
+                        new ParallelAction(intakeSlides.moveToPosition(), intakePivot.resetPivot()),
+                        new SleepAction(0.3),
+                        intakeRotation.intakeRotDown(),
+                        intakeClaw.closeClaw(),
+                        new SleepAction(0.1),
+                        new ParallelAction(intakeRotation.intakeRotUp(), intakeSlides.retractPosition()),
+                        outtakeClaw.closeClaw(),
+                        new SleepAction(0.3),
+                        intakeClaw.openClaw(),
+                        //move to score 3rd sample
+                        new ParallelAction(movement7,
+                                slidesUp3
+                        ),
+                        outtakeRotation.outtakeRotBasket(),
+                        outtakeClaw.openClaw(),
+                        outtakeRotation.outtakeRotFinal(),
+//                      go park in the zone for easy teleop
+                        new ParallelAction(movement8,
+                                slidesDown4
+                        )
 
 
-//                        intakeSlides.moveToPosition(), new SleepAction(4),
-//                        intakeRotation.intakeRotDown(), new SleepAction(4),
-//                        intakeClaw.closeClaw(), new SleepAction(4),
-//                        intakeRotation.intakeRotUp(), new SleepAction(4),
-//                        intakeSlides.retractPosition()
-                        // transfer to outtake claw
-                        //movement3
-                        // slidesUp
-                        // rotate2 0.173
-                        // open claw
-                        // rotate2Base
-                        // slidesDown
-                        // rotate to heading 90, check MeepMeep
+//
 
 
                 )
@@ -380,7 +449,8 @@ public class BlueSideBasket extends LinearOpMode {
 
             @Override
             public boolean run(@NonNull TelemetryPacket packet) {
-                if (!initialized) {
+                if (!initialized) {// Use brake mode
+                    motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE); // Use brake mode
                     motor.setTargetPosition(targetPosition);
                     motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
                     motor.setPower(power);
@@ -396,12 +466,85 @@ public class BlueSideBasket extends LinearOpMode {
                 if (isBusy) {
                     return true;
                 } else {
-                    motor.setPower(0); // Ensure the motor stops when done
+                    motor.setPower(0.01); // Ensure the motor stops when done
+                    motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
                     return false; // Action is complete
                 }
             }
         };
     }
+    private Action createMotorAction(DcMotor motor, int targetPosition, double power, int tolerance) {
+        return new Action() {
+            private boolean initialized = false;
+
+            @Override
+            public boolean run(@NonNull TelemetryPacket packet) {
+                // Initialization: Set motor target and mode
+                if (!initialized) {
+                    motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE); // Use brake mode
+                    motor.setTargetPosition(targetPosition);
+                    motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                    motor.setPower(power);
+                    initialized = true; // Ensure initialization happens only once
+                }
+
+                // Get the current motor position
+                int currentPosition = motor.getCurrentPosition();
+
+                // Calculate the error (difference between current and target positions)
+                int error = Math.abs(targetPosition - currentPosition);
+
+                // Add telemetry data for debugging
+                telemetry.addData("Current Position", slides.getCurrentPosition());
+                telemetry.addData("Error Position", error);
+                telemetry.update();
+                // Check if the motor has reached the target position within the tolerance
+                if (error > tolerance) {
+                    // Keep running
+                    return true;
+                } else {
+                    // Stop the motor and mark the action as complete
+                    motor.setPower(0); // Ensure motor stops
+                    motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER); // Prevent unintended behavior
+                    return false; // Action is complete
+                }
+            }
+        };
+    }
+    private Action createStayingMotorAction(DcMotor motor, int targetPosition, double power, int tolerance) {
+        return new Action() {
+            private boolean initialized = false;
+
+            @Override
+            public boolean run(@NonNull TelemetryPacket packet) {
+                if (!initialized) {
+                    motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE); // Use brake mode
+                    motor.setTargetPosition(targetPosition);
+                    motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                    motor.setPower(power);
+                    initialized = true; // Ensure initialization happens only once
+                }
+
+                int currentPosition = motor.getCurrentPosition();
+                int error = Math.abs(targetPosition - currentPosition);
+
+                telemetry.addData("Motor Position", currentPosition);
+                telemetry.addData("Target Position", targetPosition);
+                telemetry.addData("Error", error);
+                telemetry.update();
+
+                if (error > tolerance) {
+                    return true; // Motor still moving
+                } else {
+                    motor.setPower(0.01); // Stop motor once within tolerance
+                    motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER); // Reset to prevent jitter
+                    return false; // Action complete
+                }
+            }
+        };
+    }
+
+
 
     Function<Pose2d,Pose2d> mirrorPose = pose-> new Pose2d( -pose.position.x, -pose.position.y, pose.heading.toDouble()-Math.PI);
     Function<Vector2d,Vector2d> mirrorVector = vector-> new Vector2d( -vector.x, -vector.y);

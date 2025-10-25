@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
+import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -20,12 +21,15 @@ public class Drivetrain {
     private IMU imu;
     private double dampSpeedRatio = 1;
     private double dampTurnRatio  = -1;
+    private AnalogInput jst;
+
 
     public Drivetrain(HardwareMap hardwareMap){                 // Motor Mapping
         fl = hardwareMap.get(DcMotorEx.class, "FL");
         fr = hardwareMap.get(DcMotorEx.class, "FR");
         bl = hardwareMap.get(DcMotorEx.class, "BL");
         br = hardwareMap.get(DcMotorEx.class, "BR");
+        jst = hardwareMap.get(AnalogInput.class, "jst");
 
         // Set motor direction based on which side of the robot the motors are on
         fr.setDirection(DcMotorEx.Direction.FORWARD);
@@ -40,6 +44,10 @@ public class Drivetrain {
         imu.initialize(parameters);
     }
 
+    public double getIntakePosi(){
+        return jst.getVoltage()/3.3 *360;
+    }
+
     public void Teleop(Gamepad gamepad, Telemetry telemetry, boolean fieldCentric) {
         Teleop(gamepad, telemetry, false, fieldCentric);
     }
@@ -49,13 +57,17 @@ public class Drivetrain {
             double max;
             YawPitchRollAngles robotOrientation;
             robotOrientation = imu.getRobotYawPitchRollAngles();
+            if(gamepad.dpad_up){
+                imu.resetYaw();
+            }
+
 
             if(gamepad.right_bumper){
-                dampSpeedRatio = 0.2;
-                dampTurnRatio = -0.16;
+                dampSpeedRatio = 0.25;
+                dampTurnRatio = -0.2;
             }else{
                 dampSpeedRatio = 1;
-                dampTurnRatio = -1;
+                dampTurnRatio = -0.6;
             }
             double heading   = robotOrientation.getYaw(AngleUnit.RADIANS);
 
@@ -100,8 +112,8 @@ public class Drivetrain {
 
 
             if(gamepad.right_bumper){
-                dampSpeedRatio = 0.2;
-                dampTurnRatio = -0.16;
+                dampSpeedRatio = 0.21;
+                dampTurnRatio = -0.15;
             }else{
                 dampSpeedRatio = 0.8;
                 dampTurnRatio = -0.6;
